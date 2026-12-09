@@ -1,0 +1,37 @@
+# Starts PostgreSQL and the API. Needs a .env file (copy .env.example and fill in the values).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: wallet
+      POSTGRES_USER: ${DB_USERNAME:-wallet}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - wallet-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-wallet} -d wallet"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/wallet
+      DB_USERNAME: ${DB_USERNAME:-wallet}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      WALLET_ZONE: ${WALLET_ZONE:-Africa/Douala}
+      WALLET_MIN_AMOUNT: ${WALLET_MIN_AMOUNT:-100}
+      WALLET_MAX_AMOUNT: ${WALLET_MAX_AMOUNT:-2000000}
+      WALLET_DAILY_LIMIT: ${WALLET_DAILY_LIMIT:-5000000}
+    ports:
+      - "8080:8080"
+
+volumes:
+  wallet-db:

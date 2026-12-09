@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: wallet-api
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate       # Flyway owns the schema
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  bootstrap:
+    admin-email: ${ADMIN_EMAIL:}
+    admin-password: ${ADMIN_PASSWORD:}
+  wallet:
+    # All amounts are INTEGER MINOR UNITS (XAF has no decimals: 1 unit = 1 franc; EUR/USD: 1 unit = 1 cent).
+    # The defaults are tuned for XAF; adjust them (or the currency list) for other currencies.
+    zone: ${WALLET_ZONE:Africa/Douala}          # "a day" for the daily transfer limit
+    default-currency: XAF
+    currencies: XAF,XOF,EUR,USD
+    min-amount: ${WALLET_MIN_AMOUNT:100}                     # per operation
+    max-amount: ${WALLET_MAX_AMOUNT:2000000}                 # per operation
+    daily-transfer-limit: ${WALLET_DAILY_LIMIT:5000000}      # per source account, per day
+
+logging:
+  level:
+    root: INFO
+    com.example.wallet: INFO

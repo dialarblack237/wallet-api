@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/wallet;MODE=PostgreSQL;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ''
+  jpa:
+    show-sql: false
+
+app:
+  jwt:
+    # DEV ONLY: at least 32 characters for HS256. Never reuse in production.
+    secret: "dev-secret-key-change-me-at-least-32-characters-long"
+    expiry-seconds: 3600
+  dev-data:
+    enabled: true    # loads FICTIONAL sample data (see DevDataLoader): no real people, money or banks
+
+logging:
+  level:
+    com.example.wallet: DEBUG
